@@ -122,13 +122,28 @@ function AdminView() {
 
     return (
         <Box>
-            <Typography variant="h4" component="h1" gutterBottom>
-                Admin Dashboard
-            </Typography>
+            <Box sx={{ mb: 4 }}>
+                <Typography variant="h4" component="h1" fontWeight={700} gutterBottom>
+                    Admin Dashboard
+                </Typography>
+                <Typography variant="body1" color="text.secondary">
+                    Create and manage tasks for your team
+                </Typography>
+            </Box>
 
             {/* Create Task Form */}
-            <Paper elevation={3} sx={{ p: 3, mb: 4 }}>
-                <Typography variant="h5" component="h2" gutterBottom>
+            <Paper 
+                elevation={0} 
+                sx={{ 
+                    p: 4, 
+                    mb: 4,
+                    borderRadius: 3,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    background: 'linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%)',
+                }}
+            >
+                <Typography variant="h5" component="h2" fontWeight={700} gutterBottom sx={{ color: '#667eea' }}>
                     Create New Task
                 </Typography>
 
@@ -209,6 +224,21 @@ function AdminView() {
                                 color="primary"
                                 disabled={loading}
                                 startIcon={loading ? <CircularProgress size={20} /> : null}
+                                size="large"
+                                sx={{
+                                    py: 1.5,
+                                    px: 4,
+                                    borderRadius: 2,
+                                    textTransform: 'none',
+                                    fontSize: '1rem',
+                                    fontWeight: 600,
+                                    background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                                    boxShadow: '0 4px 15px rgba(102, 126, 234, 0.4)',
+                                    '&:hover': {
+                                        background: 'linear-gradient(135deg, #5568d3 0%, #6a3f8f 100%)',
+                                        boxShadow: '0 6px 20px rgba(102, 126, 234, 0.6)',
+                                    }
+                                }}
                             >
                                 {loading ? 'Creating...' : 'Create Task'}
                             </Button>
@@ -218,8 +248,16 @@ function AdminView() {
             </Paper>
 
             {/* Tasks Dashboard */}
-            <Paper elevation={3} sx={{ p: 3 }}>
-                <Typography variant="h5" component="h2" gutterBottom>
+            <Paper 
+                elevation={0} 
+                sx={{ 
+                    p: 4,
+                    borderRadius: 3,
+                    border: '1px solid',
+                    borderColor: 'divider',
+                }}
+            >
+                <Typography variant="h5" component="h2" fontWeight={700} gutterBottom sx={{ color: '#667eea' }}>
                     All Tasks
                 </Typography>
 
@@ -231,7 +269,21 @@ function AdminView() {
                     <Grid container spacing={3} sx={{ mt: 2 }}>
                         {tasks.map((task) => (
                             <Grid item xs={12} sm={6} md={4} key={task.id}>
-                                <Card>
+                                <Card 
+                                    elevation={0}
+                                    sx={{
+                                        height: '100%',
+                                        borderRadius: 2,
+                                        border: '1px solid',
+                                        borderColor: 'divider',
+                                        transition: 'all 0.3s ease',
+                                        '&:hover': {
+                                            boxShadow: '0 8px 24px rgba(102, 126, 234, 0.15)',
+                                            transform: 'translateY(-4px)',
+                                            borderColor: '#667eea',
+                                        }
+                                    }}
+                                >
                                     <CardContent>
                                         <Typography variant="h6" component="h3" gutterBottom>
                                             {task.title}
