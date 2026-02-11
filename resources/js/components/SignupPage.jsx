@@ -40,7 +40,9 @@ function SignupPage({ onSwitchToLogin }) {
             })
         );
 
-        window.location.href = '/dashboard';
+        // Redirect based on user role
+        const dashboardUrl = user.role === 'admin' ? '/admindashboard' : '/employeedashboard';
+        window.location.href = dashboardUrl;
     };
 
     const handleSignupChange = (event) => {

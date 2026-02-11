@@ -17,6 +17,10 @@ Route::get('/', function () {
     return view('login');
 });
 
-Route::get('/dashboard', function () {
+Route::get('/admindashboard', function () {
+    return view('app');
+});
+
+Route::get('/employeedashboard', function () {
     return view('app');
 });
