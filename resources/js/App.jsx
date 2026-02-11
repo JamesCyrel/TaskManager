@@ -5,53 +5,54 @@
  * It handles switching between Admin and Employee views using a toggle.
  */
 
-import React, { useState } from 'react';
-import { Container, AppBar, Toolbar, Typography, ToggleButton, ToggleButtonGroup, Box } from '@mui/material';
+import React, { useMemo } from 'react';
+import { createRoot } from 'react-dom/client';
+import './bootstrap';
+import { Container, AppBar, Toolbar, Typography, Button, Box } from '@mui/material';
 import AdminView from './components/AdminView';
 import EmployeeView from './components/EmployeeView';
 
-function App() {
-    // State to track which view we're showing (admin or employee)
-    const [viewMode, setViewMode] = useState('admin');
+const AUTH_STORAGE_KEY = 'task_manager_auth';
 
-    // Function to handle view mode change
-    const handleViewChange = (event, newView) => {
-        if (newView !== null) {
-            setViewMode(newView);
+function App() {
+    const authData = useMemo(() => {
+        try {
+            return JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
+        } catch (_error) {
+            return null;
         }
+    }, []);
+
+    const user = authData?.user || null;
+    const viewMode = user?.role === 'employee' ? 'employee' : 'admin';
+
+    const handleLogout = () => {
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+        window.location.href = '/';
     };
+
+    if (!user) {
+        window.location.href = '/';
+        return null;
+    }
 
     return (
         <Box sx={{ flexGrow: 1 }}>
-            {/* Top Navigation Bar */}
             <AppBar position="static">
                 <Toolbar>
                     <Typography variant="h6" component="div" sx={{ flexGrow: 1 }}>
-                        Task Manager
+                        Task Manager - {user.role === 'admin' ? 'Admin' : 'Employee'}
                     </Typography>
-                    
-                    {/* Toggle to switch between Admin and Employee views */}
-                    <ToggleButtonGroup
-                        value={viewMode}
-                        exclusive
-                        onChange={handleViewChange}
-                        aria-label="view mode"
-                        color="inherit"
-                        sx={{ backgroundColor: 'rgba(255, 255, 255, 0.1)' }}
-                    >
-                        <ToggleButton value="admin" aria-label="admin view">
-                            Admin
-                        </ToggleButton>
-                        <ToggleButton value="employee" aria-label="employee view">
-                            Employee
-                        </ToggleButton>
-                    </ToggleButtonGroup>
+                    <Typography variant="body2" sx={{ mr: 2 }}>
+                        {user.name}
+                    </Typography>
+                    <Button color="inherit" onClick={handleLogout}>
+                        Logout
+                    </Button>
                 </Toolbar>
             </AppBar>
 
-            {/* Main Content Container */}
             <Container maxWidth="lg" sx={{ mt: 4, mb: 4 }}>
-                {/* Show Admin View or Employee View based on toggle */}
                 {viewMode === 'admin' ? <AdminView /> : <EmployeeView />}
             </Container>
         </Box>
@@ -59,3 +60,9 @@ function App() {
 }
 
 export default App;
+
+const appElement = document.getElementById('app');
+
+if (appElement) {
+    createRoot(appElement).render(<App />);
+}

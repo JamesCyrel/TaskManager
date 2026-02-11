@@ -26,9 +26,19 @@ import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import PauseIcon from '@mui/icons-material/Pause';
 import { getUserTasks, updateTaskStatus } from '../services/api';
 
+const AUTH_STORAGE_KEY = 'task_manager_auth';
+const TASK_POLL_INTERVAL_MS = 10000;
+
 function EmployeeView() {
-    // State for employee ID (in a real app, this would come from authentication)
-    const [employeeId, setEmployeeId] = useState(1); // Default to user ID 1
+    // State for employee ID (prefer auth user id; fallback to 1 for local testing)
+    const [employeeId, setEmployeeId] = useState(() => {
+        try {
+            const auth = JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) || 'null');
+            return auth?.user?.id ?? 1;
+        } catch (_error) {
+            return 1;
+        }
+    });
     const [tasks, setTasks] = useState([]);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
@@ -39,18 +49,33 @@ function EmployeeView() {
         fetchTasks();
     }, [employeeId]);
 
+    // Near real-time refresh (polling)
+    useEffect(() => {
+        const intervalId = setInterval(() => {
+            fetchTasks(true);
+        }, TASK_POLL_INTERVAL_MS);
+
+        return () => clearInterval(intervalId);
+    }, [employeeId]);
+
     // Fetch tasks assigned to this employee
-    const fetchTasks = async () => {
-        setLoading(true);
-        setError(null);
+    const fetchTasks = async (silent = false) => {
+        if (!silent) {
+            setLoading(true);
+            setError(null);
+        }
         try {
             const response = await getUserTasks(employeeId);
             setTasks(response.data || []);
         } catch (err) {
-            setError('Failed to load tasks. Make sure the employee ID exists.');
+            if (!silent) {
+                setError('Failed to load tasks. Make sure the employee ID exists.');
+            }
             setTasks([]);
         } finally {
-            setLoading(false);
+            if (!silent) {
+                setLoading(false);
+            }
         }
     };
 
@@ -85,24 +110,26 @@ function EmployeeView() {
                 My Work
             </Typography>
 
-            {/* Employee ID Input (for testing - in production, this comes from auth) */}
-            <Paper elevation={1} sx={{ p: 2, mb: 3, backgroundColor: 'grey.50' }}>
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    <Typography variant="body2" color="text.secondary">
-                        View tasks for Employee ID:
-                    </Typography>
-                    <TextField
-                        type="number"
-                        value={employeeId}
-                        onChange={(e) => setEmployeeId(parseInt(e.target.value) || 1)}
-                        size="small"
-                        sx={{ width: 100 }}
-                    />
-                    <Button variant="outlined" onClick={fetchTasks} disabled={loading}>
-                        Refresh
-                    </Button>
-                </Box>
-            </Paper>
+            {/* Keep manual employee ID switcher only when not logged-in (local testing fallback) */}
+            {!localStorage.getItem(AUTH_STORAGE_KEY) ? (
+                <Paper elevation={1} sx={{ p: 2, mb: 3, backgroundColor: 'grey.50' }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                        <Typography variant="body2" color="text.secondary">
+                            View tasks for Employee ID:
+                        </Typography>
+                        <TextField
+                            type="number"
+                            value={employeeId}
+                            onChange={(e) => setEmployeeId(parseInt(e.target.value) || 1)}
+                            size="small"
+                            sx={{ width: 100 }}
+                        />
+                        <Button variant="outlined" onClick={() => fetchTasks(false)} disabled={loading}>
+                            Refresh
+                        </Button>
+                    </Box>
+                </Paper>
+            ) : null}
 
             {/* Error/Success Messages */}
             {error && (

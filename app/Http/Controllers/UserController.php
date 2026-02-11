@@ -14,12 +14,11 @@ class UserController extends Controller
      */
     public function index(): JsonResponse
     {
-        // Get all users (you can filter by role if needed)
-        // For now, returning all users as the requirement says "employees"
-        // In a real scenario, you might want to filter: ->where('role', 'employee')
-        $users = User::select('id', 'name', 'email', 'role')
-                    ->orderBy('name')
-                    ->get();
+        // Only employees should be assignable to tasks (admins create tasks, not receive them)
+        $users = User::where('role', 'employee')
+            ->select('id', 'name', 'email', 'role')
+            ->orderBy('name')
+            ->get();
 
         return response()->json([
             'success' => true,

@@ -53,7 +53,8 @@ function AdminView() {
     const fetchUsers = async () => {
         try {
             const response = await getUsers();
-            setUsers(response.data || []);
+            const employeesOnly = (response.data || []).filter((u) => u.role === 'employee');
+            setUsers(employeesOnly);
         } catch (err) {
             setError('Failed to load users');
         }
