@@ -13,6 +13,8 @@
         "@mui/icons-material": "^5.14.19",
         "@mui/material": "^5.14.20",
         "axios": "^1.1.2",
+        "laravel-echo": "^2.3.0",
+        "pusher-js": "^8.4.0",
         "react": "^18.2.0",
         "react-dom": "^18.2.0"
     },

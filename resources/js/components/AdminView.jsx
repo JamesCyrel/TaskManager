@@ -49,6 +49,24 @@ function AdminView() {
         fetchAllTasks();
     }, []);
 
+    // Refresh tasks when backend broadcasts changes (status updates, new tasks, etc.)
+    useEffect(() => {
+        if (!window.Echo) {
+            return undefined;
+        }
+
+        const channelName = 'tasks.admin';
+        const channel = window.Echo.private(channelName);
+
+        channel.listen('.TaskChanged', () => {
+            fetchAllTasks();
+        });
+
+        return () => {
+            window.Echo.leave(channelName);
+        };
+    }, []);
+
     // Fetch all users from API
     const fetchUsers = async () => {
         try {

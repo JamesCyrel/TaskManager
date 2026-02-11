@@ -47,7 +47,7 @@ import { CSS } from '@dnd-kit/utilities';
 import { getUserTasks, updateTaskStatus } from '../services/api';
 
 const AUTH_STORAGE_KEY = 'task_manager_auth';
-const TASK_POLL_INTERVAL_MS = 8000;
+// Polling removed: tasks refresh via Reverb (Laravel Echo) events only.
 
 function EmployeeView() {
     // State for employee ID (prefer auth user id; fallback to 1 for local testing)
@@ -82,13 +82,22 @@ function EmployeeView() {
         fetchTasks();
     }, [employeeId]);
 
-    // Near real-time refresh (polling)
+    // Refresh tasks only when backend broadcasts a change (no polling)
     useEffect(() => {
-        const intervalId = setInterval(() => {
-            fetchTasks(true);
-        }, TASK_POLL_INTERVAL_MS);
+        if (!window.Echo || !employeeId) {
+            return undefined;
+        }
 
-        return () => clearInterval(intervalId);
+        const channelName = `tasks.user.${employeeId}`;
+        const channel = window.Echo.private(channelName);
+
+        channel.listen('.TaskChanged', () => {
+            fetchTasks(true);
+        });
+
+        return () => {
+            window.Echo.leave(channelName);
+        };
     }, [employeeId]);
 
     // Fetch tasks assigned to this employee

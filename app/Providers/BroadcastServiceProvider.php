@@ -12,7 +12,10 @@ class BroadcastServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        Broadcast::routes();
+        // Use Sanctum so SPA can authorize private channels via Bearer token
+        Broadcast::routes([
+            'middleware' => ['auth:sanctum'],
+        ]);
 
         require base_path('routes/channels.php');
     }

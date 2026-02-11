@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Events\TaskChanged;
 use App\Models\Task;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -64,6 +65,14 @@ class TaskController extends Controller
         // Load the users relationship for the response
         $task->load('users:id,name,role');
 
+        // Broadcast to admins
+        broadcast(new TaskChanged($task->id, 'created', $task->status));
+
+        // Broadcast to assigned employees only (no polling needed)
+        foreach ($request->user_ids as $userId) {
+            broadcast(new TaskChanged($task->id, 'assigned', $task->status, (int) $userId));
+        }
+
         return response()->json([
             'success' => true,
             'message' => 'Task created and assigned successfully',
@@ -107,6 +116,14 @@ class TaskController extends Controller
 
         // Load the users relationship for the response
         $task->load('users:id,name,role');
+
+        // Broadcast to admins
+        broadcast(new TaskChanged($task->id, 'status_updated', $task->status));
+
+        // Broadcast to all assigned employees
+        foreach ($task->users as $user) {
+            broadcast(new TaskChanged($task->id, 'status_updated', $task->status, (int) $user->id));
+        }
 
         return response()->json([
             'success' => true,
