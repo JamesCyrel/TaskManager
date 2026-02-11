@@ -21,6 +21,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -41,4 +42,16 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    /**
+     * The tasks that are assigned to this user.
+     * 
+     * This defines a Many-to-Many relationship between Users and Tasks
+     * through the task_user pivot table.
+     */
+    public function tasks()
+    {
+        return $this->belongsToMany(Task::class, 'task_user')
+                    ->withTimestamps();
+    }
 }
