@@ -26,6 +26,7 @@ import {
     CircularProgress,
     OutlinedInput
 } from '@mui/material';
+import { DataGrid } from '@mui/x-data-grid';
 import { createTask, getUsers, getAllTasks } from '../services/api';
 
 function AdminView() {
@@ -88,6 +89,78 @@ function AdminView() {
             setError('Failed to load tasks');
         }
     };
+
+    const taskRows = tasks.map((task) => ({
+        id: task.id,
+        title: task.title,
+        description: task.description || '',
+        status: task.status,
+        users: task.users || [],
+    }));
+
+    const taskColumns = [
+        {
+            field: 'title',
+            headerName: 'Title',
+            flex: 1,
+            minWidth: 180,
+        },
+        {
+            field: 'description',
+            headerName: 'Description',
+            flex: 1.2,
+            minWidth: 220,
+            renderCell: (params) => (
+                <Typography variant="body2" color="text.secondary" sx={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {params.value || '—'}
+                </Typography>
+            ),
+        },
+        {
+            field: 'status',
+            headerName: 'Status',
+            width: 140,
+            sortable: true,
+            renderCell: (params) => (
+                <Chip
+                    label={params.value}
+                    size="small"
+                    color={
+                        params.value === 'completed'
+                            ? 'success'
+                            : params.value === 'in_progress'
+                                ? 'warning'
+                                : 'default'
+                    }
+                    sx={{ fontWeight: 600 }}
+                />
+            ),
+        },
+        {
+            field: 'users',
+            headerName: 'Assigned Employees',
+            flex: 1,
+            minWidth: 220,
+            sortable: false,
+            renderCell: (params) => {
+                const users = params.value || [];
+                if (!users.length) {
+                    return <Typography variant="body2" color="text.secondary">—</Typography>;
+                }
+
+                return (
+                    <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, py: 0.5 }}>
+                        {users.slice(0, 3).map((u) => (
+                            <Chip key={u.id} label={u.name} size="small" variant="outlined" />
+                        ))}
+                        {users.length > 3 ? (
+                            <Chip label={`+${users.length - 3}`} size="small" variant="outlined" />
+                        ) : null}
+                    </Box>
+                );
+            },
+        },
+    ];
 
     // Handle form submission
     const handleSubmit = async (e) => {
@@ -284,71 +357,35 @@ function AdminView() {
                         No tasks created yet. Create your first task above!
                     </Typography>
                 ) : (
-                    <Grid container spacing={3} sx={{ mt: 2 }}>
-                        {tasks.map((task) => (
-                            <Grid item xs={12} sm={6} md={4} key={task.id}>
-                                <Card 
-                                    elevation={0}
-                                    sx={{
-                                        height: '100%',
-                                        borderRadius: 2,
-                                        border: '1px solid',
-                                        borderColor: 'divider',
-                                        transition: 'all 0.3s ease',
-                                        '&:hover': {
-                                            boxShadow: '0 8px 24px rgba(102, 126, 234, 0.15)',
-                                            transform: 'translateY(-4px)',
-                                            borderColor: '#667eea',
-                                        }
-                                    }}
-                                >
-                                    <CardContent>
-                                        <Typography variant="h6" component="h3" gutterBottom>
-                                            {task.title}
-                                        </Typography>
-                                        <Typography variant="body2" color="text.secondary" paragraph>
-                                            {task.description || 'No description'}
-                                        </Typography>
-                                        
-                                        {/* Status Badge */}
-                                        <Chip
-                                            label={task.status}
-                                            color={
-                                                task.status === 'completed' ? 'success' :
-                                                task.status === 'in_progress' ? 'warning' :
-                                                'default'
-                                            }
-                                            size="small"
-                                            sx={{ mb: 1 }}
-                                        />
-                                        
-                                        {/* Assigned Employees */}
-                                        <Box sx={{ mt: 2 }}>
-                                            <Typography variant="caption" color="text.secondary">
-                                                Assigned to:
-                                            </Typography>
-                                            <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5, mt: 0.5 }}>
-                                                {task.users && task.users.length > 0 ? (
-                                                    task.users.map((user) => (
-                                                        <Chip
-                                                            key={user.id}
-                                                            label={user.name}
-                                                            size="small"
-                                                            variant="outlined"
-                                                        />
-                                                    ))
-                                                ) : (
-                                                    <Typography variant="caption" color="text.secondary">
-                                                        No one assigned
-                                                    </Typography>
-                                                )}
-                                            </Box>
-                                        </Box>
-                                    </CardContent>
-                                </Card>
-                            </Grid>
-                        ))}
-                    </Grid>
+                    <Box sx={{ mt: 2 }}>
+                        <DataGrid
+                            rows={taskRows}
+                            columns={taskColumns}
+                            autoHeight
+                            disableRowSelectionOnClick
+                            initialState={{
+                                pagination: { paginationModel: { pageSize: 10, page: 0 } },
+                                sorting: { sortModel: [{ field: 'id', sort: 'desc' }] },
+                            }}
+                            pageSizeOptions={[5, 10, 25, 50]}
+                            sx={{
+                                border: 'none',
+                                '& .MuiDataGrid-columnHeaders': {
+                                    borderRadius: 2,
+                                    backgroundColor: 'rgba(102, 126, 234, 0.06)',
+                                    borderBottom: '1px solid',
+                                    borderColor: 'divider',
+                                },
+                                '& .MuiDataGrid-cell': {
+                                    borderBottom: '1px solid',
+                                    borderColor: 'divider',
+                                },
+                                '& .MuiDataGrid-row:hover': {
+                                    backgroundColor: 'rgba(102, 126, 234, 0.04)',
+                                },
+                            }}
+                        />
+                    </Box>
                 )}
             </Paper>
         </Box>
